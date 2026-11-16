@@ -1,0 +1,32 @@
+import * as SecureStore from 'expo-secure-store';
+
+/**
+ * Única abstracción de almacenamiento persistente de auth. Guarda
+ * EXCLUSIVAMENTE el refresh token -- el access token nunca debe tocar
+ * disco (Keychain/Keystore incluido), solo vive en memoria (ver
+ * `src/auth/tokenStore.ts`). Por eso este módulo, a propósito, no expone
+ * ningún método relacionado a access token: si existiera la posibilidad de
+ * llamarlo, alguien terminaría usándolo.
+ *
+ * Ninguna otra parte de la app debe importar `expo-secure-store`
+ * directamente (ver Fase 15 del informe M2, búsqueda de fugas).
+ */
+const REFRESH_TOKEN_KEY = 'orivon.auth.refreshToken';
+
+export interface SecureStorage {
+  getRefreshToken(): Promise<string | null>;
+  setRefreshToken(token: string): Promise<void>;
+  deleteRefreshToken(): Promise<void>;
+}
+
+export const secureStorage: SecureStorage = {
+  async getRefreshToken() {
+    return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+  },
+  async setRefreshToken(token: string) {
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+  },
+  async deleteRefreshToken() {
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  },
+};
